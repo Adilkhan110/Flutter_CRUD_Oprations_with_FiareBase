@@ -7,43 +7,43 @@ class ViewUsers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Get User Data"),
-      ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('users')
-            .snapshots(),
+      appBar: AppBar(title: const Text("Get User Data")),
+      body: StreamBuilder(
+        stream: FirebaseFirestore.instance.collection('users').snapshots(),
         builder: (context, snapshot) {
-
-          // 🔄 Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          // ❌ Error
-          if (snapshot.hasError) {
-            return const Center(child: Text("Something went wrong"));
-          }
-
-          // 📭 No Data
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text("No users found"));
+            return const Center(child: Text("No Data Found"));
           }
-
           var data = snapshot.data!.docs;
-
           return ListView.builder(
             itemCount: data.length,
             itemBuilder: (context, index) {
-              var user = data[index].data() as Map<String, dynamic>;
+              var user = data[index];
 
               return Card(
                 margin: const EdgeInsets.all(10),
                 child: ListTile(
                   leading: const Icon(Icons.person),
-                  title: Text(user['name'] ?? 'No Name'),
-                  subtitle: Text(user['email'] ?? 'No Email'),
+                  title: Text(user['name']),
+                  subtitle: Text(user['email']),
+
+                  // 👇 DELETE ICON
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () async {
+                      await FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(user.id)
+                          .delete();
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("User Deleted")),
+                      );
+                    },
+                  ),
                 ),
               );
             },
