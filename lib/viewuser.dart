@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'UpdateUser.dart';
 
 class ViewUsers extends StatelessWidget {
   const ViewUsers({super.key});
@@ -30,19 +31,40 @@ class ViewUsers extends StatelessWidget {
                   title: Text(user['name']),
                   subtitle: Text(user['email']),
 
-                  // 👇 DELETE ICON
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () async {
-                      await FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(user.id)
-                          .delete();
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("User Deleted")),
-                      );
-                    },
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.blue),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => Updateuser(
+                                id: user.id,
+                                name: user['name'],
+                                email: user['email'],
+                              ),
+                          ),
+                          );
+                        },
+                      ),
+
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () async {
+                          await FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(user.id)
+                              .delete();
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("User Deleted")),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               );
